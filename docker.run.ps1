@@ -1,0 +1,1 @@
+docker compose --profile production up --build -d

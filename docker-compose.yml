@@ -1,0 +1,40 @@
+services:
+  # ==========================================
+  # 1. Central Reverse Proxy (Gateway)
+  # ==========================================
+  reverse-proxy:
+    image: nginx:alpine
+    container_name: central-gateway
+    restart: always
+    ports:
+      - "80:80"
+      # - "443:443" # SSL 인증서 적용 시 주석 해제
+    volumes:
+      - ./proxy/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./proxy/conf.d:/etc/nginx/conf.d:ro
+    depends_on:
+      - cv-service
+      # - blog-service
+    networks:
+      - gateway
+
+  # ==========================================
+  # 2. Individual Services (App)
+  # ==========================================
+  # CV Service - submodule의 docker-compose.prod.yml 사용
+  # 실행: docker compose -f services/cv/docker-compose.yml -f services/cv/docker-compose.prod.yml up -d
+  # 또는 메인 리포에서: docker compose --profile production up -d
+  cv-service:
+    extends:
+      file: ./services/cv/docker-compose.yml
+      service: cv-service
+    container_name: cv-service
+    profiles:
+      - production
+    networks:
+      - gateway
+
+# 네트워크 설정
+networks:
+  gateway:
+    driver: bridge
